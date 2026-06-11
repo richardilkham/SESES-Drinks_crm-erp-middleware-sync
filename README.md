@@ -1,39 +1,46 @@
 # Enterprise Middleware: ERP & CRM Data Synchronization
 
-Dieses Projekt ist eine maßgeschneiderte Middleware-Lösung (entwickelt in TypeScript), die eine nahtlose, automatisierte Datenkommunikation zwischen verschiedenen Unternehmensplattformen sicherstellt. Das System verbindet E-Commerce/ERP (Billbee), CRM (Monday.com), Kommunikation (Webex) und Marketing (Brevo) in einer strikten, sequenziellen Pipeline.
+This project is a custom-built middleware solution (developed in TypeScript) that ensures seamless, automated data communication across various enterprise platforms. The system connects E-Commerce/ERP (Billbee), CRM (Monday.com), Communication (Webex), and Marketing (Brevo) within a strict, sequential pipeline.
 
-## Projekt-Historie & Meine Rolle
+## Project History & My Role
 
-Dieses System wurde ursprünglich als reine ERP-Marketing-Schnittstelle (Billbee & Brevo) im Team initiiert. Nach meinem Onboarding in das Projekt habe ich die Architektur maßgeblich erweitert und skaliert.
+This system was originally initiated by a team as a pure ERP-to-Marketing interface (Billbee & Brevo). After onboarding onto the project, I significantly expanded and scaled the architecture.
 
-**Mein Verantwortungsbereich (Feature & Architecture Expansion):**
-* **Legacy-Integration & Refactoring:** Übernahme, Wartung und Optimierung der bestehenden Billbee- und Brevo-Codebasis.
-* **Core Feature Development:** Eigenständige Konzeption und Entwicklung der **Webex VoIP Integration** sowie der bidirektionalen **Monday.com CRM-Logik**.
-* **Pipeline-Orchestrierung:** Strukturierung aller asynchronen Tasks (bestehende und neue) in eine sequenzielle Pipeline, um "Race Conditions" und Dateninkonsistenzen in der gewachsenen Systemlandschaft zu eliminieren.
+**My Responsibilities (Feature & Architecture Expansion):**
+* **Legacy Integration & Refactoring:** Took over, maintained, and optimized the existing Billbee and Brevo codebase.
+* **Core Feature Development:** Independently designed and developed the **Webex VoIP Integration** as well as the bidirectional **Monday.com CRM Logic**.
+* **Pipeline Orchestration:** Structured all asynchronous tasks (both legacy and new) into a sequential pipeline to eliminate race conditions and data inconsistencies within the complex system landscape.
 
-## Architektur & Tech Stack
-Aus den Architektur-Anforderungen geht hervor, dass die Datenkonsistenz höchste Priorität hat. Daher wurde das System in **TypeScript (Node.js)** entwickelt und nutzt eine relationale **PostgreSQL**-Datenbank zur Zwischenspeicherung und Abgleichung der Datensätze.
+## Architecture & Tech Stack
+
+Based on architectural requirements, data consistency is the highest priority. Therefore, the system was built using **TypeScript (Node.js)** and utilizes a relational **PostgreSQL** database to stage and synchronize data records.
 
 * **Language:** TypeScript / Node.js
 * **Package Manager:** Yarn
 * **Database:** PostgreSQL
 * **Integrations (REST/OAuth):** Monday.com API, Webex API, Billbee API, Brevo API, DHL Tracking
 
+## Pipeline & Automation Workflow
+
+To prevent race conditions, the engine executes all tasks in a strictly defined order (Sequential Execution):
+
 ### 1. ERP to CRM Sync (Billbee ➔ Monday.com)
-* Abruf aller neuen Kundenstämme, Adressdaten und Bestellungen aus Billbee.
-* **Upsert-Logik Monday:** Prüfung, ob der Kunde in Monday.com existiert. Falls nicht, erfolgt eine automatisierte Neuanlage.
-* Anlage der Bestellung und automatisierte Übergabe an das **DHL Tracking-System**.
-* Aktualisierung der Umsatzdaten (Revenue) und Kundenhistorie im CRM.
+* Fetches all new customer records, address data, and orders from Billbee.
+* **Monday Upsert Logic:** Checks if the customer exists in Monday.com. If not, automatically creates a new profile.
+* Creates the order and automatically forwards it to the **DHL Tracking System**.
+* Updates revenue data and customer history within the CRM.
 
 ### 2. CRM to ERP Sync (Monday.com ➔ Billbee)
-* Bidirektionaler Abgleich: Prüfung, ob CRM-Kunden bereits im Billbee-System erfasst sind (automatisierte Neuanlage bei Bedarf).
-* Trigger-basierte Erstellung der Erstbestellung, sobald ein definierter Status in Monday.com erreicht wird.
+* Bidirectional alignment: Verifies if CRM customers are already registered in the Billbee system (triggers auto-creation if necessary).
+* Automatically generates the initial order as soon as a defined status is reached in Monday.com.
 
 ### 3. Marketing & Communication Sync
-* **Brevo Integration:** Synchronisation der bereinigten Kontaktdaten für das E-Mail-Marketing.
-* **Webex VoIP Routing (Monday ➔ Webex):** Die Middleware durchsucht Webex anhand eindeutiger E-Mail-Identifikatoren.
-  * *Update:* Bestehende Kontakte werden mit neuen CRM-Daten angereichert.
-  * *Insert:* Neue CRM-Kontakte werden direkt als Webex-Kontakt angelegt, um die Caller-ID bei eingehenden Anrufen sofort bereitzustellen.
- 
-    **Sie benötigen eine ähnliche Integrationslösung für Ihre Systemlandschaft?**  
-Lassen Sie uns über Ihre Architektur sprechen: [Mein LinkedIn Profil](https://www.linkedin.com/in/richard-spengler)
+* **Brevo Integration:** Synchronizes cleaned contact data for email marketing campaigns.
+* **Webex VoIP Routing:** The middleware searches Webex using unique email identifiers.
+* **Webex Update Protocol:** Existing contacts are enriched with the latest CRM data.
+* **Webex Insert Protocol:** New CRM contacts are created directly in Webex to instantly provide Caller ID for incoming calls.
+
+---
+
+**Do you need a similar integration solution for your system architecture?**  
+Let's discuss your technical requirements: [My LinkedIn Profile](https://www.linkedin.com/in/richard-spengler)
